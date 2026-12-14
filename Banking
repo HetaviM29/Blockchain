@@ -1,0 +1,51 @@
+
+ // SPDX-License-Identifier: MIT
+ pragma solidity ^0.8.0;
+
+ contract Banking {
+
+    mapping(address => uint) public balance;
+    mapping(address => bool) public exists;
+
+    // 1. Create Account
+    function createAccount() public {
+        require(!exists[msg.sender], "Account already exists");
+        exists[msg.sender] = true;
+        balance[msg.sender] = 0;
+    }
+
+    // 2. Deposit Money
+    function deposit(uint amount) public {
+        require(exists[msg.sender], "Create account first");
+        require(amount > 0, "Invalid amount");
+        balance[msg.sender] += amount;
+    }
+
+    // 3. Withdraw Money
+    function withdraw(uint amount) public {
+        require(exists[msg.sender], "Account does not exist");
+        require(amount > 0, "Invalid amount");
+        require(balance[msg.sender] >= amount, "Insufficient balance");
+        balance[msg.sender] -= amount;
+    }
+
+    // 4. Transfer Money
+    function transferMoney(address receiver, uint amount) public {
+        require(exists[msg.sender] && exists[receiver], "Account not found");
+        require(amount > 0, "Invalid amount");
+        require(balance[msg.sender] >= amount, "Insufficient balance");
+
+        balance[msg.sender] -= amount;
+        balance[receiver] += amount;
+    }
+
+    // 5. Show Balance
+    function userBalance() public view returns(uint) {
+        return balance[msg.sender];
+    }
+
+    // 6. Check Account
+    function accountExist() public view returns(bool) {
+        return exists[msg.sender];
+    }
+ }
